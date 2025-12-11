@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>India Trip Dec 2025</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-card: #0f3460;
+            --accent-gold: #e6b325;
+            --accent-warm: #ff6b35;
+            --accent-green: #48bb78;
+            --accent-blue: #63b3ed;
+            --accent-pink: #f687b3;
+            --text-primary: #ffffff;
+            --text-secondary: #a0aec0;
+            --text-muted: #718096;
+            --success: #48bb78;
+            --warning: #ed8936;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Source Sans 3', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(230, 179, 37, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(255, 107, 53, 0.06) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        #root { position: relative; z-index: 1; }
+        .checkbox {
+            width: 24px; height: 24px; border-radius: 6px;
+            border: 2px solid var(--text-muted);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; flex-shrink: 0; transition: all 0.2s ease;
+        }
+        .checkbox.checked { background: var(--success); border-color: var(--success); }
+        .btn {
+            padding: 14px 24px; border-radius: 12px; border: none;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-warm));
+            color: var(--bg-primary);
+        }
+        .btn-secondary {
+            background: var(--bg-card); color: var(--text-primary);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        input, textarea {
+            width: 100%; padding: 12px 16px;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px; color: var(--text-primary);
+            font-size: 1rem; font-family: inherit;
+        }
+        input:focus { outline: none; border-color: var(--accent-gold); }
+        .gift-tag {
+            display: inline-block;
+            background: rgba(72, 187, 120, 0.2);
+            color: var(--accent-green);
+            padding: 4px 10px; border-radius: 20px;
+            font-size: 0.75rem; margin: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+const { useState, useEffect, useMemo } = React;
+
+const TRIP_DATA = {
+    tripName: "India Trip Dec 2025",
+    travelers: [
+        { name: "Puneet", emoji: "👨‍💼", returnDate: "Jan 5" },
+        { name: "Madhumita", emoji: "👩‍💼", returnDate: "Jan 19" },
+        { name: "Parnika", emoji: "👧", returnDate: "Jan 5" }
+    ],
+    reservations: [
+        {
+            id: 1, type: "flight", title: "DFW → Helsinki", subtitle: "Finnair 20 • All 3 travelers",
+            date: "2025-12-19", time: "16:55", confirmationNumber: "255QVT / A684DG",
+            details: { airline: "Finnair", flight: "AY 20", departure: "DFW 4:55 PM", arrival: "HEL 10:45 AM (+1)", duration: "9h 50m" },
+            notes: "Arrive 3 hours early. 1 checked bag each (23kg).", status: "confirmed"
+        },
+        {
+            id: 2, type: "flight", title: "Helsinki → Delhi", subtitle: "Finnair 121 • Connection",
+            date: "2025-12-20", time: "18:00", confirmationNumber: "255QVT / A684DG",
+            details: { airline: "Finnair", flight: "AY 121", departure: "HEL 6:00 PM", arrival: "DEL 6:05 AM (+1)", layover: "7h 15m in Helsinki" },
+            notes: "Lands Dec 21 morning at IGI Terminal 3.", status: "confirmed"
+        },
+        {
+            id: 3, type: "activity", title: "Arrive Delhi → Gurgaon", subtitle: "Alok Bhaiya's house",
+            date: "2025-12-21", time: "06:05",
+            details: { morning: "Breakfast + Lunch with Alok Bhaiya & Vibha Bhabhi", evening: "Visit Chachaji for dinner" },
+            notes: "Stay overnight at Alok Bhaiya's place.", photoReminder: true,
+            people: [{ name: "Alok Bhaiya", relation: "Brother" }, { name: "Vibha Bhabhi", relation: "Sister-in-law" }, { name: "Chachaji", relation: "Uncle" }],
+            gifts: [{ person: "Neha-Raghav-Darsh-Radha", items: ["Lego PIXAR", "Juicy Couture"] }]
+        },
+        {
+            id: 4, type: "activity", title: "Move to Noida", subtitle: "Anshu Bhaiya's house",
+            date: "2025-12-22", time: "10:00",
+            details: { morning: "Via Noida - meet Bunty Dada", lunch: "Anshu Bhaiya & Priti Bhabhi, Bijji Bhaiya & Binti Bhabhi", dinner: "Sharad Dada & Malini Bhabhi" },
+            notes: "Stay at Anshu Bhaiya's house. Base for Noida/Ghaziabad visits.", photoReminder: true,
+            people: [{ name: "Bunty Dada", relation: "Brother" }, { name: "Anshu Bhaiya", relation: "Brother" }, { name: "Priti Bhabhi", relation: "Sister-in-law" }, { name: "Bijji Bhaiya", relation: "Brother" }, { name: "Binti Bhabhi", relation: "Sister-in-law" }, { name: "Sharad Dada", relation: "Brother" }, { name: "Malini Bhabhi", relation: "Sister-in-law" }],
+            gifts: [{ person: "Anshu Bhaiya", items: ["Check Shirt Blue", "Levis Jeans", "MacBook/Bag/Connector/Adapter"] }, { person: "Priti Bhabhi", items: ["Maroon Sweater", "Floral Off Shoulder Top"] }, { person: "Sharad Dada - Malini Bhabhi", items: ["Bluey Box for kid"] }]
+        },
+        {
+            id: 5, type: "activity", title: "Noida Visits Continue", subtitle: "More family meetings",
+            date: "2025-12-23", time: "10:00",
+            details: { lunch: "Babua Dada & Sunita Bhabhi", afternoon: "Amal Dada & Vineeta Bhabhi", evening: "Ashish Bhaiya" },
+            notes: "Continue staying at Anshu Bhaiya's house.", photoReminder: true,
+            people: [{ name: "Babua Dada", relation: "Brother" }, { name: "Sunita Bhabhi", relation: "Sister-in-law" }, { name: "Amal Dada", relation: "Brother" }, { name: "Vineeta Bhabhi", relation: "Sister-in-law" }, { name: "Ashish Bhaiya", relation: "Brother" }, { name: "Deepu", relation: "Family" }],
+            gifts: [{ person: "Babua Dada - Sunita Bhabhi", items: ["Teether", "Romper", "Diaper Bag", "Activity Toy"] }, { person: "Deepu", items: ["Green Sonoma T-shirt"] }, { person: "Amal Dada - Vineeta Bhabhi", items: ["Bluetooth Speaker", "Paco Rabanne Perfume", "Zodiac shirt"] }, { person: "Ashish Bhaiya (for Shreyansh)", items: ["NFL Jacket"] }]
+        },
+        {
+            id: 6, type: "transport", title: "Drive to Agra", subtitle: "Noida → Agra by road",
+            date: "2025-12-24", time: "07:00",
+            details: { distance: "~200 km", duration: "~4 hours", stop: "Mausiji's place for lunch" },
+            notes: "Leave early. Visit Mausiji & Usha Buaji before hotel.", photoReminder: true,
+            people: [{ name: "Mausiji", relation: "Aunt" }, { name: "Usha Buaji", relation: "Aunt" }],
+            gifts: [{ person: "Mausiji", items: ["Baklava"] }]
+        },
+        {
+            id: 7, type: "hotel", title: "ITC Mughal, Agra", subtitle: "Luxury Collection Resort & Spa",
+            date: "2025-12-24", time: "15:00", confirmationNumber: "6588.756.615",
+            details: { address: "Taj Ganj, Agra 282001", phone: "+91 99589 32373", checkIn: "3:00 PM", checkOut: "12:00 PM (Dec 25)", room: "Mughal Chambers Garden View", meal: "Breakfast included", pin: "8982" },
+            notes: "Christmas Eve dinner: INR 5500/person + taxes. Non-smoking room. Spa closed until Jan 31.", status: "confirmed"
+        },
+        {
+            id: 8, type: "activity", title: "Taj Mahal Tour", subtitle: "Skip-the-Line Private Guided Tour",
+            date: "2025-12-25", time: "11:00", confirmationNumber: "1334458601",
+            details: { provider: "Markable Joy (Booking.com)", includes: "AC Car, Guide, Entrance, Water, Shoe covers", pickup: "ITC Mughal hotel", language: "English" },
+            notes: "Merry Christmas! Wear comfortable shoes. Tips not included.", photoReminder: true
+        },
+        {
+            id: 9, type: "transport", title: "Drive to Lucknow", subtitle: "Agra → Lucknow by road",
+            date: "2025-12-25", time: "14:00",
+            details: { distance: "~330 km", duration: "~6 hours", arrival: "Arti Didi's house" },
+            notes: "Leave after Taj tour and lunch. Tea and dinner with Arti Didi.", photoReminder: true,
+            people: [{ name: "Arti Didi", relation: "Sister" }, { name: "Sarthak", relation: "Nephew" }, { name: "Jijaji", relation: "Brother-in-law" }],
+            gifts: [{ person: "Arti Didi's family", items: ["Never touch polar bear book", "Fisher Price Laugh and Learn", "Shirt/Pant", "Bunny toy"] }]
+        },
+        {
+            id: 10, type: "activity", title: "IIT Kanpur Visit", subtitle: "25-Year Reunion",
+            date: "2025-12-26", time: "09:00",
+            details: { destination: "IIT Kanpur Campus", distance: "~80 km from Lucknow", stay: "Visitors Hostel", return: "Dec 28" },
+            notes: "All 3 traveling. Return to Arti Didi's house by Dec 28.", photoReminder: true
+        },
+        {
+            id: 11, type: "activity", title: "Return to Lucknow", subtitle: "Back from IIT Kanpur",
+            date: "2025-12-28", time: "16:00", details: { stay: "Arti Didi's house" },
+            notes: "Rest and relax after reunion."
+        },
+        {
+            id: 12, type: "activity", title: "Lucknow Exploration", subtitle: "Meet people, enjoy the city",
+            date: "2025-12-29", time: "10:00", details: { activities: "Local sightseeing, food, family visits" },
+            notes: "Enjoy Lucknowi cuisine and culture!", photoReminder: true
+        },
+        {
+            id: 13, type: "flight", title: "Lucknow → Jaipur", subtitle: "IndiGo 6E 7027 • All 3 travelers",
+            date: "2025-12-30", time: "19:30", confirmationNumber: "SEY66R",
+            details: { airline: "IndiGo", flight: "6E 7027 (ATR)", departure: "LKO 7:30 PM (T3)", arrival: "JAI 9:10 PM (T2)", duration: "1h 40m", bagDrop: "Closes 6:30 PM", seats: "Puneet 4D, Madhu 4F, Parnika 5D" },
+            notes: "Meals pre-booked. Extra baggage: Puneet 10kg, Madhu 10kg, Parnika 5kg.", status: "confirmed"
+        },
+        {
+            id: 14, type: "activity", title: "Arrive Jaipur", subtitle: "Stay with Badi Didi & Mummy",
+            date: "2025-12-30", time: "21:10", details: { stay: "Badi Didi & Jijaji's house" },
+            notes: "New Year's Eve in Jaipur with family!", photoReminder: true,
+            people: [{ name: "Badi Didi", relation: "Elder Sister" }, { name: "Jijaji", relation: "Brother-in-law" }, { name: "Mummy", relation: "Mother" }, { name: "Ambika", relation: "Niece" }, { name: "Avantika", relation: "Niece" }],
+            gifts: [{ person: "Jijaji", items: ["Sukant Vest", "Check Shirt IZOD", "Hurley Medium"] }, { person: "Ambika", items: ["Jimmy Choo"] }, { person: "Badi Didi", items: ["Swarovski Set"] }, { person: "Avantika", items: ["Jeans", "Bracelet", "Top"] }]
+        },
+        {
+            id: 15, type: "activity", title: "New Year's Eve 🎉", subtitle: "Celebrate with family in Jaipur",
+            date: "2025-12-31", time: "18:00", details: { celebration: "Family dinner and countdown" },
+            notes: "Happy New Year 2026!", photoReminder: true
+        },
+        {
+            id: 16, type: "activity", title: "Jaipur Stay Continues", subtitle: "Quality time with Mummy & family",
+            date: "2026-01-01", time: "10:00", details: { activities: "Relax, local sightseeing, family time" },
+            notes: "Puneet & Parnika staying until Jan 3."
+        },
+        {
+            id: 17, type: "transport", title: "Puneet + Parnika → Delhi", subtitle: "Drive to Delhi for return flight",
+            date: "2026-01-03", time: "20:00",
+            details: { route: "Jaipur → Delhi", distance: "~270 km", duration: "~5 hours" },
+            notes: "Leave after dinner. Need to reach Delhi for Jan 4 morning flight."
+        },
+        {
+            id: 18, type: "flight", title: "Delhi → Helsinki", subtitle: "Finnair 122 • Puneet + Parnika",
+            date: "2026-01-04", time: "07:50", confirmationNumber: "255QVT",
+            details: { airline: "Finnair", flight: "AY 122", departure: "DEL 7:50 AM", arrival: "HEL 2:10 PM", duration: "9h 50m" },
+            notes: "Madhu stays in India. Reach airport by 4:30 AM.", status: "confirmed"
+        },
+        {
+            id: 19, type: "flight", title: "Helsinki → DFW", subtitle: "Finnair 19 • Puneet + Parnika",
+            date: "2026-01-05", time: "12:30", confirmationNumber: "255QVT",
+            details: { airline: "Finnair", flight: "AY 19", departure: "HEL 12:30 PM", arrival: "DFW 3:10 PM (same day)", duration: "10h 40m", layover: "22h 20m in Helsinki" },
+            notes: "Long layover in Helsinki - explore the city?", status: "confirmed"
+        },
+        {
+            id: 20, type: "activity", title: "Madhu: Mumbai/Pune Trip", subtitle: "Visit sister and friends",
+            date: "2026-01-05", time: "10:00", details: { destinations: "Mumbai, Pune", purpose: "Sister and friends visit" },
+            notes: "Madhu traveling solo. Puneet & Parnika return to Austin.", photoReminder: true
+        },
+        {
+            id: 21, type: "transport", title: "Madhu returns to Delhi", subtitle: "From Mumbai/Pune",
+            date: "2026-01-12", time: "12:00", details: { purpose: "Prepare for return flight on Jan 18" },
+            notes: "Stay in Delhi until Jan 18 departure."
+        },
+        {
+            id: 22, type: "flight", title: "Madhu: Delhi → Helsinki", subtitle: "Finnair 122",
+            date: "2026-01-18", time: "07:50", confirmationNumber: "A684DG",
+            details: { airline: "Finnair", flight: "AY 122", departure: "DEL 7:50 AM", arrival: "HEL 2:10 PM", duration: "9h 50m" },
+            notes: "Solo travel. Reach airport by 4:30 AM.", status: "confirmed"
+        },
+        {
+            id: 23, type: "flight", title: "Madhu: Helsinki → LAX", subtitle: "Finnair 1",
+            date: "2026-01-18", time: "16:00", confirmationNumber: "A684DG",
+            details: { airline: "Finnair", flight: "AY 1", departure: "HEL 4:00 PM", arrival: "LAX 5:05 PM", duration: "11h 05m", layover: "1h 50m" },
+            status: "confirmed"
+        },
+        {
+            id: 24, type: "flight", title: "Madhu: LAX → DFW", subtitle: "American Airlines 5684",
+            date: "2026-01-18", time: "23:45", confirmationNumber: "A684DG",
+            details: { airline: "American Airlines", flight: "AA 5684", departure: "LAX 11:45 PM", arrival: "DFW 4:43 AM (+1)", duration: "2h 58m", layover: "6h 40m in LAX" },
+            notes: "Arrives DFW Jan 19 early morning. Welcome home!", status: "confirmed"
+        }
+    ],
+    reminders: [
+        { id: 1, text: "Check in online for Finnair (all travelers)", triggerDate: "2025-12-18", triggerTime: "16:55", completed: false },
+        { id: 2, text: "Pack all gifts - use the gift checklist", triggerDate: "2025-12-18", triggerTime: "10:00", completed: false },
+        { id: 3, text: "Confirm ITC Mughal reservation", triggerDate: "2025-12-20", triggerTime: "10:00", completed: false },
+        { id: 4, text: "Download offline maps for India", triggerDate: "2025-12-18", triggerTime: "12:00", completed: false },
+        { id: 5, text: "Carry passport copies and travel insurance", triggerDate: "2025-12-19", triggerTime: "08:00", completed: false },
+        { id: 6, text: "IndiGo web check-in (LKO→JAI)", triggerDate: "2025-12-29", triggerTime: "19:30", completed: false },
+        { id: 7, text: "Finnair check-in for Puneet+Parnika return", triggerDate: "2026-01-03", triggerTime: "07:50", completed: false },
+        { id: 8, text: "Finnair check-in for Madhu return", triggerDate: "2026-01-17", triggerTime: "07:50", completed: false },
+        { id: 9, text: "📸 Download/backup all trip photos before leaving", triggerDate: "2026-01-03", triggerTime: "12:00", completed: false },
+        { id: 10, text: "Exchange USD to INR before departure", triggerDate: "2025-12-18", triggerTime: "14:00", completed: false }
+    ],
+    emergencyContacts: [
+        { name: "India Emergency", phone: "112" },
+        { name: "Finnair", phone: "+1-800-950-5000" },
+        { name: "IndiGo", phone: "+91-9910383838" },
+        { name: "ITC Mughal", phone: "+91-99589-32373" },
+        { name: "Indian Eagle", phone: "+1-800-615-3969" },
+        { name: "Taj Tour", phone: "+91-9634361164" }
+    ],
+    packingList: [
+        { category: "Documents", items: ["Passports (all 3)", "Visa printouts", "Flight e-tickets", "Hotel confirmations", "Travel insurance", "Document copies", "Driver's license"] },
+        { category: "Electronics", items: ["Phone chargers", "Power banks", "Universal adapter (India)", "Camera + charger", "Headphones"] },
+        { category: "Gifts", items: ["See Gifts tab for complete list"] },
+        { category: "Clothing", items: ["Winter layers (Delhi Dec is cold)", "Comfortable walking shoes", "Formal wear for visits", "Warm sweater/shawl"] },
+        { category: "Essentials", items: ["Medications", "Toiletries", "Sunscreen", "First aid kit", "Snacks for flight"] }
+    ]
+};
+
+// Icons
+const Icons = {
+    flight: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>,
+    hotel: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Z"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M8 10h.01M16 10h.01M12 14h.01M8 14h.01M16 14h.01"/></svg>,
+    activity: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>,
+    transport: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8c-.1.2-.1.4-.1.6v4.7c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg>,
+    calendar: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>,
+    gift: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>,
+    bell: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>,
+    check: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg>,
+    phone: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+    chevron: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="9 18 15 12 9 6"/></svg>,
+    plus: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>,
+    trash: () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>,
+    suitcase: () => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M8 8V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg>
+};
+
+const getIcon = (type) => ({ flight: Icons.flight, hotel: Icons.hotel, activity: Icons.activity, transport: Icons.transport }[type] || Icons.activity);
+const getColor = (type) => ({ flight: '#e6b325', hotel: '#48bb78', activity: '#ff6b35', transport: '#63b3ed' }[type] || '#a0aec0');
+const formatDate = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const formatTime = (t) => { const [h, m] = t.split(':'); const hr = parseInt(h); return `${hr % 12 || 12}:${m} ${hr >= 12 ? 'PM' : 'AM'}`; };
+const getDaysUntil = (d) => { const today = new Date(); today.setHours(0,0,0,0); return Math.ceil((new Date(d + 'T00:00:00') - today) / 86400000); };
+const isToday = (d) => new Date().toDateString() === new Date(d + 'T00:00:00').toDateString();
+
+const useLocalStorage = (key, init) => {
+    const [val, setVal] = useState(() => { try { const item = localStorage.getItem(key); return item ? JSON.parse(item) : init; } catch { return init; } });
+    const set = (v) => { const newVal = typeof v === 'function' ? v(val) : v; setVal(newVal); localStorage.setItem(key, JSON.stringify(newVal)); };
+    return [val, set];
+};
+
+const Header = () => {
+    const days = getDaysUntil("2025-12-19");
+    return (
+        <header style={{ background: 'linear-gradient(135deg, #0f3460, #16213e)', padding: '16px 20px', position: 'sticky', top: 0, zIndex: 100, borderBottom: '1px solid rgba(230,179,37,0.2)' }}>
+            <div style={{ maxWidth: 600, margin: '0 auto' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                    <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.3rem', color: '#e6b325' }}>🇮🇳 {TRIP_DATA.tripName}</h1>
+                    {days > 0 && <span style={{ background: 'linear-gradient(135deg, #e6b325, #ff6b35)', color: '#1a1a2e', padding: '4px 10px', borderRadius: 16, fontSize: '0.75rem', fontWeight: 600 }}>{days} days</span>}
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {TRIP_DATA.travelers.map((t, i) => (
+                        <span key={i} style={{ background: 'rgba(255,255,255,0.05)', padding: '3px 10px', borderRadius: 12, fontSize: '0.8rem' }}>
+                            {t.emoji} {t.name} <span style={{ color: '#718096', fontSize: '0.7rem' }}>→{t.returnDate}</span>
+                        </span>
+                    ))}
+                </div>
+            </div>
+        </header>
+    );
+};
+
+const NavTabs = ({ active, setActive, giftCount, reminderCount }) => {
+    const tabs = [{ id: 'timeline', label: 'Timeline', icon: Icons.calendar }, { id: 'gifts', label: 'Gifts', icon: Icons.gift, badge: giftCount }, { id: 'tasks', label: 'Tasks', icon: Icons.bell, badge: reminderCount }, { id: 'pack', label: 'Pack', icon: Icons.suitcase }];
+    return (
+        <nav style={{ display: 'flex', justifyContent: 'space-around', padding: '8px 12px', background: '#16213e', position: 'sticky', top: 75, zIndex: 99, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+            {tabs.map(t => (
+                <button key={t.id} onClick={() => setActive(t.id)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, background: active === t.id ? 'rgba(230,179,37,0.1)' : 'none', border: 'none', padding: '6px 14px', borderRadius: 10, cursor: 'pointer', color: active === t.id ? '#e6b325' : '#718096', position: 'relative' }}>
+                    <div style={{ position: 'relative' }}><t.icon />{t.badge > 0 && <span style={{ position: 'absolute', top: -6, right: -8, background: '#ff6b35', color: '#fff', fontSize: '0.6rem', padding: '1px 5px', borderRadius: 8, fontWeight: 700 }}>{t.badge}</span>}</div>
+                    <span style={{ fontSize: '0.7rem', fontWeight: active === t.id ? 600 : 400 }}>{t.label}</span>
+                </button>
+            ))}
+        </nav>
+    );
+};
+
+const Card = ({ r, onClick }) => {
+    const Icon = getIcon(r.type);
+    const color = getColor(r.type);
+    const today = isToday(r.date);
+    return (
+        <div onClick={onClick} style={{ background: today ? 'linear-gradient(135deg, rgba(230,179,37,0.15), rgba(255,107,53,0.1))' : '#0f3460', borderRadius: 12, padding: 14, cursor: 'pointer', border: today ? '1px solid #e6b325' : '1px solid rgba(255,255,255,0.05)' }}>
+            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+                <div style={{ width: 40, height: 40, borderRadius: 10, background: color + '20', display: 'flex', alignItems: 'center', justifyContent: 'center', color, flexShrink: 0 }}><Icon /></div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <h3 style={{ fontSize: '0.9rem', fontWeight: 600 }}>{r.title}</h3>
+                        <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
+                            {r.photoReminder && <span>📸</span>}
+                            {today && <span style={{ background: '#e6b325', color: '#1a1a2e', padding: '2px 6px', borderRadius: 6, fontSize: '0.6rem', fontWeight: 700 }}>TODAY</span>}
+                        </div>
+                    </div>
+                    <p style={{ fontSize: '0.75rem', color: '#a0aec0', marginBottom: 4 }}>{r.subtitle}</p>
+                    <div style={{ display: 'flex', gap: 10, fontSize: '0.7rem', color: '#718096' }}>
+                        <span>{formatTime(r.time)}</span>
+                        {r.confirmationNumber && <span style={{ color: '#e6b325', fontFamily: 'monospace' }}>{r.confirmationNumber.length > 12 ? r.confirmationNumber.slice(0, 12) + '...' : r.confirmationNumber}</span>}
+                    </div>
+                    {r.people && r.people.length > 0 && (
+                        <div style={{ marginTop: 6, display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                            {r.people.slice(0, 3).map((p, i) => <span key={i} style={{ background: 'rgba(99,179,237,0.15)', color: '#63b3ed', padding: '2px 6px', borderRadius: 8, fontSize: '0.65rem' }}>👤 {p.name}</span>)}
+                            {r.people.length > 3 && <span style={{ color: '#718096', fontSize: '0.65rem' }}>+{r.people.length - 3}</span>}
+                        </div>
+                    )}
+                </div>
+                <div style={{ color: '#718096' }}><Icons.chevron /></div>
+            </div>
+        </div>
+    );
+};
+
+const Detail = ({ r, onClose }) => {
+    if (!r) return null;
+    const Icon = getIcon(r.type);
+    const color = getColor(r.type);
+    return (
+        <div onClick={onClose} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.85)', zIndex: 1000, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 16 }}>
+            <div onClick={e => e.stopPropagation()} style={{ background: '#16213e', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 500, maxHeight: '85vh', overflow: 'auto' }}>
+                <div style={{ width: 40, height: 4, background: '#718096', borderRadius: 2, margin: '10px auto' }} />
+                <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', gap: 12, alignItems: 'center' }}>
+                    <div style={{ width: 48, height: 48, borderRadius: 12, background: color + '20', display: 'flex', alignItems: 'center', justifyContent: 'center', color }}><Icon /></div>
+                    <div><h2 style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.1rem' }}>{r.title}</h2><p style={{ color: '#a0aec0', fontSize: '0.8rem' }}>{r.subtitle}</p></div>
+                </div>
+                <div style={{ padding: 20, maxHeight: '60vh', overflow: 'auto' }}>
+                    {r.photoReminder && <div style={{ background: 'linear-gradient(135deg, rgba(246,135,179,0.2), rgba(183,148,244,0.2))', border: '1px solid rgba(246,135,179,0.3)', borderRadius: 10, padding: '10px 14px', marginBottom: 14, display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ fontSize: '1.4rem' }}>📸</span><div><div style={{ fontWeight: 600, fontSize: '0.85rem' }}>Photo Reminder</div><div style={{ fontSize: '0.75rem', color: '#a0aec0' }}>Capture memories with everyone!</div></div></div>}
+                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 16 }}>
+                        <div style={{ background: '#0f3460', padding: 12, borderRadius: 10 }}><div style={{ color: '#718096', fontSize: '0.65rem', marginBottom: 2 }}>DATE</div><div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{formatDate(r.date)}</div></div>
+                        <div style={{ background: '#0f3460', padding: 12, borderRadius: 10 }}><div style={{ color: '#718096', fontSize: '0.65rem', marginBottom: 2 }}>TIME</div><div style={{ fontWeight: 600, fontSize: '0.85rem' }}>{formatTime(r.time)}</div></div>
+                    </div>
+                    {r.confirmationNumber && <div style={{ background: 'linear-gradient(135deg, rgba(230,179,37,0.1), rgba(255,107,53,0.05))', padding: 12, borderRadius: 10, marginBottom: 16, border: '1px solid rgba(230,179,37,0.2)' }}><div style={{ color: '#718096', fontSize: '0.65rem', marginBottom: 2 }}>CONFIRMATION</div><div style={{ fontFamily: 'monospace', fontSize: '0.95rem', fontWeight: 700, color: '#e6b325', wordBreak: 'break-all' }}>{r.confirmationNumber}</div></div>}
+                    {r.details && <div style={{ marginBottom: 16 }}><h4 style={{ fontSize: '0.7rem', color: '#718096', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>Details</h4><div style={{ background: '#0f3460', borderRadius: 10, overflow: 'hidden' }}>{Object.entries(r.details).map(([k, v], i, a) => <div key={k} style={{ padding: '10px 12px', display: 'flex', justifyContent: 'space-between', borderBottom: i < a.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none', gap: 8 }}><span style={{ color: '#718096', textTransform: 'capitalize', fontSize: '0.8rem' }}>{k.replace(/([A-Z])/g, ' $1')}</span><span style={{ fontWeight: 500, textAlign: 'right', fontSize: '0.8rem', wordBreak: 'break-word' }}>{v}</span></div>)}</div></div>}
+                    {r.people && r.people.length > 0 && <div style={{ marginBottom: 16 }}><h4 style={{ fontSize: '0.7rem', color: '#718096', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>👥 People to Meet</h4><div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{r.people.map((p, i) => <div key={i} style={{ background: '#0f3460', padding: '6px 10px', borderRadius: 16, fontSize: '0.8rem' }}><span style={{ fontWeight: 600 }}>{p.name}</span> <span style={{ color: '#718096', fontSize: '0.7rem' }}>{p.relation}</span></div>)}</div></div>}
+                    {r.gifts && r.gifts.length > 0 && <div style={{ marginBottom: 16 }}><h4 style={{ fontSize: '0.7rem', color: '#718096', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 1 }}>🎁 Gifts</h4><div style={{ background: '#0f3460', borderRadius: 10, padding: 10 }}>{r.gifts.map((g, i) => <div key={i} style={{ marginBottom: i < r.gifts.length - 1 ? 10 : 0 }}><div style={{ fontWeight: 600, fontSize: '0.85rem', marginBottom: 4 }}>{g.person}</div><div style={{ display: 'flex', flexWrap: 'wrap', gap: 3 }}>{g.items.map((item, j) => <span key={j} className="gift-tag">{item}</span>)}</div></div>)}</div></div>}
+                    {r.notes && <div style={{ background: 'rgba(237,137,54,0.1)', border: '1px solid rgba(237,137,54,0.2)', borderRadius: 10, padding: 12 }}><div style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#ed8936', fontSize: '0.7rem', marginBottom: 4 }}><Icons.bell /><span style={{ fontWeight: 600 }}>Note</span></div><p style={{ color: '#a0aec0', fontSize: '0.8rem' }}>{r.notes}</p></div>}
+                </div>
+                <div style={{ padding: '12px 20px 24px' }}><button onClick={onClose} className="btn btn-secondary" style={{ width: '100%' }}>Close</button></div>
+            </div>
+        </div>
+    );
+};
+
+const Timeline = ({ onSelect }) => {
+    const grouped = useMemo(() => {
+        const g = {};
+        TRIP_DATA.reservations.forEach(r => { if (!g[r.date]) g[r.date] = []; g[r.date].push(r); });
+        return Object.entries(g).sort((a, b) => a[0].localeCompare(b[0]));
+    }, []);
+    return (
+        <div style={{ padding: 14, maxWidth: 600, margin: '0 auto' }}>
+            {grouped.map(([date, items]) => (
+                <div key={date} style={{ marginBottom: 24 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+                        <div style={{ width: 8, height: 8, borderRadius: '50%', background: isToday(date) ? '#e6b325' : '#718096' }} />
+                        <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: '0.95rem', color: isToday(date) ? '#e6b325' : '#fff' }}>{formatDate(date)}{isToday(date) && ' • Today'}</h3>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingLeft: 16, borderLeft: '2px solid rgba(255,255,255,0.1)' }}>
+                        {items.map(r => <Card key={r.id} r={r} onClick={() => onSelect(r)} />)}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+};
+
+const Gifts = ({ checklist, setChecklist }) => {
+    const all = useMemo(() => {
+        const list = [];
+        TRIP_DATA.reservations.forEach(r => { if (r.gifts) r.gifts.forEach(g => g.items.forEach(item => list.push({ id: `${r.id}-${g.person}-${item}`, person: g.person, item, date: r.date, event: r.title }))); });
+        return list;
+    }, []);
+    const packed = Object.values(checklist).filter(Boolean).length;
+    const byPerson = useMemo(() => { const g = {}; all.forEach(x => { if (!g[x.person]) g[x.person] = []; g[x.person].push(x); }); return g; }, [all]);
+    return (
+        <div style={{ padding: 14, maxWidth: 600, margin: '0 auto' }}>
+            <div style={{ background: 'linear-gradient(135deg, #0f3460, rgba(72,187,120,0.1))', borderRadius: 12, padding: 18, marginBottom: 16, textAlign: 'center' }}>
+                <div style={{ fontSize: '2rem', fontWeight: 700, color: packed === all.length ? '#48bb78' : '#e6b325' }}>{packed} / {all.length}</div>
+                <div style={{ color: '#a0aec0', fontSize: '0.85rem' }}>gifts packed</div>
+                <div style={{ height: 6, background: '#16213e', borderRadius: 3, marginTop: 10, overflow: 'hidden' }}><div style={{ height: '100%', width: `${(packed / all.length) * 100}%`, background: 'linear-gradient(90deg, #48bb78, #e6b325)', transition: 'width 0.3s' }} /></div>
+            </div>
+            {Object.entries(byPerson).map(([person, gifts]) => (
+                <div key={person} style={{ marginBottom: 18 }}>
+                    <h4 style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 6 }}>🎁 {person}</h4>
+                    <div style={{ background: '#0f3460', borderRadius: 10, overflow: 'hidden' }}>
+                        {gifts.map((g, i) => (
+                            <div key={g.id} onClick={() => setChecklist(p => ({ ...p, [g.id]: !p[g.id] }))} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12, cursor: 'pointer', borderBottom: i < gifts.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none', opacity: checklist[g.id] ? 0.5 : 1 }}>
+                                <div className={`checkbox ${checklist[g.id] ? 'checked' : ''}`}>{checklist[g.id] && <Icons.check />}</div>
+                                <div style={{ flex: 1 }}><div style={{ fontSize: '0.85rem', textDecoration: checklist[g.id] ? 'line-through' : 'none' }}>{g.item}</div><div style={{ fontSize: '0.7rem', color: '#718096' }}>{formatDate(g.date)}</div></div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+};
+
+const Tasks = ({ reminders, setReminders }) => {
+    const [showAdd, setShowAdd] = useState(false);
+    const [newTask, setNewTask] = useState({ text: '', triggerDate: '', triggerTime: '09:00' });
+    const pending = reminders.filter(r => !r.completed).length;
+    const sorted = useMemo(() => [...reminders].sort((a, b) => { if (a.completed !== b.completed) return a.completed ? 1 : -1; return a.triggerDate.localeCompare(b.triggerDate); }), [reminders]);
+    const add = () => { if (newTask.text && newTask.triggerDate) { setReminders(p => [...p, { id: Date.now(), ...newTask, completed: false }]); setNewTask({ text: '', triggerDate: '', triggerTime: '09:00' }); setShowAdd(false); } };
+    return (
+        <div style={{ padding: 14, maxWidth: 600, margin: '0 auto' }}>
+            <div style={{ background: '#0f3460', borderRadius: 12, padding: 16, marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div><div style={{ fontSize: '1.8rem', fontWeight: 700, color: pending > 0 ? '#e6b325' : '#48bb78' }}>{pending}</div><div style={{ color: '#a0aec0', fontSize: '0.8rem' }}>tasks pending</div></div>
+                <button onClick={() => setShowAdd(true)} style={{ width: 40, height: 40, borderRadius: 10, background: '#e6b325', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#1a1a2e' }}><Icons.plus /></button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {sorted.map(r => (
+                    <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: 12, background: '#0f3460', borderRadius: 10, opacity: r.completed ? 0.5 : 1 }}>
+                        <div onClick={() => setReminders(p => p.map(x => x.id === r.id ? { ...x, completed: !x.completed } : x))} className={`checkbox ${r.completed ? 'checked' : ''}`} style={{ cursor: 'pointer' }}>{r.completed && <Icons.check />}</div>
+                        <div style={{ flex: 1 }}><p style={{ fontSize: '0.85rem', textDecoration: r.completed ? 'line-through' : 'none' }}>{r.text}</p><p style={{ fontSize: '0.7rem', color: '#718096' }}>{formatDate(r.triggerDate)} at {formatTime(r.triggerTime)}</p></div>
+                        <button onClick={() => setReminders(p => p.filter(x => x.id !== r.id))} style={{ background: 'none', border: 'none', color: '#718096', cursor: 'pointer', padding: 6 }}><Icons.trash /></button>
+                    </div>
+                ))}
+            </div>
+            {showAdd && (
+                <div onClick={() => setShowAdd(false)} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.85)', zIndex: 1000, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', padding: 16 }}>
+                    <div onClick={e => e.stopPropagation()} style={{ background: '#16213e', borderRadius: '20px 20px 0 0', width: '100%', maxWidth: 500, padding: 20 }}>
+                        <h3 style={{ fontFamily: "'Playfair Display', serif", fontSize: '1.1rem', marginBottom: 16 }}>Add Task</h3>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                            <input type="text" placeholder="What do you need to remember?" value={newTask.text} onChange={e => setNewTask(p => ({ ...p, text: e.target.value }))} />
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                                <input type="date" value={newTask.triggerDate} onChange={e => setNewTask(p => ({ ...p, triggerDate: e.target.value }))} />
+                                <input type="time" value={newTask.triggerTime} onChange={e => setNewTask(p => ({ ...p, triggerTime: e.target.value }))} />
+                            </div>
+                            <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+                                <button onClick={() => setShowAdd(false)} className="btn btn-secondary" style={{ flex: 1 }}>Cancel</button>
+                                <button onClick={add} className="btn btn-primary" style={{ flex: 1 }}>Add</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+};
+
+const Packing = ({ checklist, setChecklist }) => {
+    const total = TRIP_DATA.packingList.reduce((s, c) => s + c.items.length, 0);
+    const checked = Object.values(checklist).filter(Boolean).length;
+    return (
+        <div style={{ padding: 14, maxWidth: 600, margin: '0 auto' }}>
+            <div style={{ background: '#0f3460', borderRadius: 12, padding: 16, marginBottom: 16 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}><span style={{ fontSize: '0.8rem', color: '#a0aec0' }}>Packing Progress</span><span style={{ fontWeight: 600, color: '#e6b325' }}>{checked} / {total}</span></div>
+                <div style={{ height: 6, background: '#16213e', borderRadius: 3, overflow: 'hidden' }}><div style={{ height: '100%', width: `${(checked / total) * 100}%`, background: 'linear-gradient(90deg, #e6b325, #ff6b35)', transition: 'width 0.3s' }} /></div>
+            </div>
+            {TRIP_DATA.packingList.map(cat => (
+                <div key={cat.category} style={{ marginBottom: 18 }}>
+                    <h3 style={{ fontSize: '0.75rem', color: '#718096', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8, paddingLeft: 4 }}>{cat.category}</h3>
+                    <div style={{ background: '#0f3460', borderRadius: 10, overflow: 'hidden' }}>
+                        {cat.items.map((item, i) => {
+                            const key = `${cat.category}-${item}`;
+                            const done = checklist[key];
+                            return (
+                                <div key={item} onClick={() => setChecklist(p => ({ ...p, [key]: !p[key] }))} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', cursor: 'pointer', borderBottom: i < cat.items.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
+                                    <div className={`checkbox ${done ? 'checked' : ''}`} style={{ width: 20, height: 20 }}>{done && <Icons.check />}</div>
+                                    <span style={{ fontSize: '0.85rem', color: done ? '#718096' : '#fff', textDecoration: done ? 'line-through' : 'none' }}>{item}</span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+};
+
+const Emergency = () => (
+    <div style={{ background: '#16213e', borderTop: '1px solid rgba(255,255,255,0.05)', padding: 14 }}>
+        <div style={{ maxWidth: 600, margin: '0 auto' }}>
+            <h4 style={{ fontSize: '0.65rem', color: '#718096', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8 }}>Emergency Contacts</h4>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {TRIP_DATA.emergencyContacts.map((c, i) => (
+                    <a key={i} href={`tel:${c.phone.replace(/\D/g, '')}`} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '6px 10px', background: '#0f3460', borderRadius: 8, textDecoration: 'none', color: '#fff', fontSize: '0.75rem' }}>
+                        <Icons.phone />{c.name}
+                    </a>
+                ))}
+            </div>
+        </div>
+    </div>
+);
+
+const App = () => {
+    const [tab, setTab] = useState('timeline');
+    const [selected, setSelected] = useState(null);
+    const [reminders, setReminders] = useLocalStorage('india-trip-reminders', TRIP_DATA.reminders);
+    const [gifts, setGifts] = useLocalStorage('india-trip-gifts', {});
+    const [packing, setPacking] = useLocalStorage('india-trip-packing', {});
+    
+    const pendingTasks = reminders.filter(r => !r.completed).length;
+    const allGifts = useMemo(() => { let c = 0; TRIP_DATA.reservations.forEach(r => { if (r.gifts) r.gifts.forEach(g => c += g.items.length); }); return c; }, []);
+    const unpackedGifts = allGifts - Object.values(gifts).filter(Boolean).length;
+
+    return (
+        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+            <Header />
+            <NavTabs active={tab} setActive={setTab} giftCount={unpackedGifts} reminderCount={pendingTasks} />
+            <main style={{ flex: 1, paddingBottom: 100 }}>
+                {tab === 'timeline' && <Timeline onSelect={setSelected} />}
+                {tab === 'gifts' && <Gifts checklist={gifts} setChecklist={setGifts} />}
+                {tab === 'tasks' && <Tasks reminders={reminders} setReminders={setReminders} />}
+                {tab === 'pack' && <Packing checklist={packing} setChecklist={setPacking} />}
+            </main>
+            <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0 }}><Emergency /></div>
+            {selected && <Detail r={selected} onClose={() => setSelected(null)} />}
+        </div>
+    );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
